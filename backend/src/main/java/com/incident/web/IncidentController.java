@@ -37,14 +37,14 @@ public class IncidentController {
     }
 
     @GetMapping("/incidents/{id}")
-    public ResponseEntity<Map<String, Object>> get(@PathVariable String id) {
+    public ResponseEntity<Map<String, Object>> get(@PathVariable("id") String id) {
         Incident inc = service.get(id);
         if (inc == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(summary(inc));
     }
 
     @GetMapping("/incidents/{id}/timeline")
-    public ResponseEntity<Map<String, Object>> timeline(@PathVariable String id) {
+    public ResponseEntity<Map<String, Object>> timeline(@PathVariable("id") String id) {
         ScenarioData data = service.data(id);
         if (data == null) return ResponseEntity.notFound().build();
         Map<String, Object> out = new LinkedHashMap<>();

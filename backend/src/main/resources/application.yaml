@@ -8,3 +8,9 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
+incident:
+  llm:
+    base-url: ${NIM_BASE_URL:https://integrate.api.nvidia.com/v1}
+    api-key: ${NIM_API_KEY:}
+    model: ${NIM_MODEL:qwen/qwen4-35b-a3b}
+    timeout-ms: 30000
