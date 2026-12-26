@@ -1,0 +1,7 @@
+{
+  "name": "incident-commander-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test:e2e": "node frontend-check.mjs" },
+  "devDependencies": { "puppeteer-core": "^23.0.0" }
+}
