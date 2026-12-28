@@ -6,7 +6,7 @@
 | 1.5 | 意图层 | ✅ | 菜单已选（A 选题 / React+Tailwind+Three / 1 旗舰）；BLUEPRINT §8 决策点 |
 | 2 | 数据就绪 | ✅ | 确定性场景模拟器（seed 可重放，20 场景）；无 PII；H2 落库可删 |
 | 3 | 权限与身份 | ✅ | NIM key 只存服务端；incident ID=UUID 不可枚举；`.env` 类型文件不入库（gitignore） |
-| 4 | 集成与接口 | ✅ | LlmClient 超时 30s + 重试×2 指数退避 + HeuristicAgent fallback；无 key 自动降级 |
+| 4 | 集成与接口 | ✅ | LlmClient 超时 30s + 重试×2 + HeuristicAgent fallback；Spring Cloud OpenFeign 调 trace-observatory（800/2500ms 超时，不可达 available=false 降级） |
 | 5 | 评测 | ✅ | golden/scenarios.jsonl 20 场景；EvalHarness `mvn test` + `/api/eval/run`；基线 100% 命中（docs/eval-baseline-llm.json） |
 | 6 | 安全 | ✅ | 反注入：事故数据只作为 prompt 数据、结论 evidence.ref 必须来自工具返回；输出 schema 校验；LLM 调用仅服务端 |
 | 7 | 合规 | ✅ | README/前端声明「AI 推演，非事实核查」；无用户 PII 外发 |

@@ -62,6 +62,14 @@ cd backend && mvn test
 cd tests/e2e && npm i && npm run test:e2e        # 前端识图验收 11/11（DOM+几何+画布像素）
 ```
 
+## Spring Cloud OpenFeign 跨服务联动
+
+- `TraceClient`：`@FeignClient(name = "trace-observatory", url = ${incident.trace.url:http://127.0.0.1:9400})`，connect 800ms / read 2500ms
+- Agent 新工具 `get_slow_traces`：从 trace-observatory 拉最近慢 trace 做事故交叉验证，证据 ref=`trace:{id}`
+- REST：`GET /api/incidents/{id}/trace-correlation?limit=5` → `{available, traces:[{traceId,totalMs,slowestService,slowestOperation,slowestMs,slowPct}]}`
+- 对端不可达 → `available=false` 结构化降级，不阻断事故调查
+- 实测：拉到 5 条慢 trace（top 962ms / 100%）
+
 ## Redis 缓存层
 
 - `RedisCache` 旁路缓存：Redis 不可用时自动降级 no-op，不阻断主链路

@@ -2,6 +2,7 @@ package com.incident.agent;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.incident.cache.RedisCache;
+import com.incident.client.TraceCorrelationService;
 import com.incident.sim.*;
 import org.springframework.stereotype.Component;
 
@@ -20,9 +21,16 @@ public class AgentTools {
             "db", "connection pool exhausted → 连接池耗尽：查连接泄漏 / 慢查询 / 池大小");
     private final ObjectMapper mapper = new ObjectMapper();
     private final RedisCache cache;
+    private final TraceCorrelationService traceCorrelation;
 
-    public AgentTools(RedisCache cache) {
+    public AgentTools(RedisCache cache, TraceCorrelationService traceCorrelation) {
         this.cache = cache;
+        this.traceCorrelation = traceCorrelation;
+    }
+
+    /** 通过 Spring Cloud OpenFeign 调 trace-observatory，拉最近慢 trace 做交叉验证 */
+    public ToolResult getSlowTraces(int limit) {
+        return traceCorrelation.toolResult(limit <= 0 ? 5 : limit);
     }
 
     public ToolResult getMetrics(ScenarioData data, String service) {

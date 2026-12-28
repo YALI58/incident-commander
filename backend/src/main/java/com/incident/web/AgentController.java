@@ -5,6 +5,7 @@ import com.incident.agent.Conclusion;
 import com.incident.agent.IncidentAgent;
 import com.incident.agent.ObservabilityService;
 import com.incident.cache.RedisCache;
+import com.incident.client.TraceCorrelationService;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,12 +21,22 @@ public class AgentController {
     private final AgentEventBus bus;
     private final ObservabilityService observability;
     private final RedisCache cache;
+    private final TraceCorrelationService traceCorrelation;
 
-    public AgentController(IncidentAgent agent, AgentEventBus bus, ObservabilityService observability, RedisCache cache) {
+    public AgentController(IncidentAgent agent, AgentEventBus bus, ObservabilityService observability,
+                           RedisCache cache, TraceCorrelationService traceCorrelation) {
         this.agent = agent;
         this.bus = bus;
         this.observability = observability;
         this.cache = cache;
+        this.traceCorrelation = traceCorrelation;
+    }
+
+    /** 事故 ↔ 调用链交叉验证（Feign 调 trace-observatory；不可达返回 available=false） */
+    @GetMapping("/incidents/{id}/trace-correlation")
+    public Map<String, Object> traceCorrelation(@PathVariable("id") String id,
+                                               @RequestParam(value = "limit", defaultValue = "5") int limit) {
+        return traceCorrelation.snapshot(limit);
     }
 
     @PostMapping("/incidents/{id}/investigate")

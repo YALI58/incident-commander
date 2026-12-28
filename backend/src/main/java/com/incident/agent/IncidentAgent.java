@@ -164,12 +164,14 @@ public class IncidentAgent {
                 {"action":"get_logs","args":{"service":"xxx"}}
                 {"action":"get_changes","args":{}}
                 {"action":"get_runbook","args":{"service":"xxx"}}
+                {"action":"get_slow_traces","args":{"limit":5}}
                 结论格式:
                 {"action":"conclude","rootCause":"服务名","summary":"一句话根因","evidence":[{"ref":"证据 ref"}]}
                 规则:
                 1. 异常点列表已给出候选服务——直接查该服务的 metrics/logs/changes 后即可下结论，不要遍历其它服务
                 2. 先调用工具收集证据，再下结论；证据 ref 必须逐字来自工具返回的 "ref" 字段
                 3. rootCause 必须是五个服务名之一: gateway / order / payment / inventory / db
+                3.1 可用 get_slow_traces 从调用链观测台拉慢 trace 交叉验证；其 ref 以 trace: 开头
                 4. 最多 5 步内必须给出结论
                 5. 只输出一个 JSON，不要解释、不要代码块
                 """);
@@ -183,6 +185,7 @@ public class IncidentAgent {
             case "get_logs" -> tools.getLogs(data, service);
             case "get_changes" -> tools.getChanges(data);
             case "get_runbook" -> tools.getRunbook(service);
+            case "get_slow_traces" -> tools.getSlowTraces(args.path("limit").asInt(5));
             default -> new ToolResult("{\"error\":\"unknown action: " + action + "\"}", List.of());
         };
     }

@@ -15,8 +15,17 @@ spring:
     username: sa
     password: ""
 incident:
+  trace:
+    url: ${TRACE_OBSERVATORY_URL:http://127.0.0.1:9400}
   llm:
     base-url: ${NIM_BASE_URL:https://integrate.api.nvidia.com/v1}
     api-key: ${NIM_API_KEY:}
     model: ${NIM_MODEL:qwen/qwen4-35b-a3b}
     timeout-ms: 30000
+
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 800
+        read-timeout: 2500
