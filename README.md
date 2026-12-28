@@ -77,12 +77,16 @@ cd tests/e2e && npm i && npm run test:e2e        # 前端识图验收 11/11（DO
 - runbook 缓存 `runbook:{service}` TTL 1h
 - `GET /api/cache/stats` → `{available,hits,misses,puts,errors}`
 
-## 安全与治理（PRODUCTION 12 关）
+## 构建方式
+
+单人 + AI 辅助约 2 天完成（git log 可查）；评测数字来自自建确定性场景集（模拟器 seed 注入真值），证明闭环可复现，不是通用能力声明。
+
+## 验收清单（可复现）
 
 - **LLM 治理**：输入只在服务端进 prompt；反注入（异常数据声明为数据）；输出 schema 校验；超时 30s + 重试×2 + 启发式降级
 - **可观测**：每步工具调用/结论/tokens/耗时/降级全部落 `/api/observability`
 - **合规**：报告固定声明「AI 推演，非事实核查」；无自动修复执行（只给建议）
-- 12 关逐项填表见 [docs/PRODUCTION.md](docs/PRODUCTION.md)
+- 逐项清单见 [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md)
 
 ## 前端设计
 
