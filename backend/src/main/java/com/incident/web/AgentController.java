@@ -4,6 +4,7 @@ import com.incident.agent.AgentEventBus;
 import com.incident.agent.Conclusion;
 import com.incident.agent.IncidentAgent;
 import com.incident.agent.ObservabilityService;
+import com.incident.cache.RedisCache;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,16 +19,24 @@ public class AgentController {
     private final IncidentAgent agent;
     private final AgentEventBus bus;
     private final ObservabilityService observability;
+    private final RedisCache cache;
 
-    public AgentController(IncidentAgent agent, AgentEventBus bus, ObservabilityService observability) {
+    public AgentController(IncidentAgent agent, AgentEventBus bus, ObservabilityService observability, RedisCache cache) {
         this.agent = agent;
         this.bus = bus;
         this.observability = observability;
+        this.cache = cache;
     }
 
     @PostMapping("/incidents/{id}/investigate")
-    public Conclusion investigate(@PathVariable("id") String id) {
-        return agent.investigate(id);
+    public Conclusion investigate(@PathVariable("id") String id,
+                                  @RequestParam(value = "refresh", defaultValue = "false") boolean refresh) {
+        return agent.investigate(id, refresh);
+    }
+
+    @GetMapping("/cache/stats")
+    public Map<String, Object> cacheStats() {
+        return cache.stats();
     }
 
     @GetMapping("/incidents/{id}/result")

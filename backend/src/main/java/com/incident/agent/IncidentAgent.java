@@ -2,6 +2,7 @@ package com.incident.agent;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.incident.cache.RedisCache;
 import com.incident.incident.Incident;
 import com.incident.incident.IncidentService;
 import com.incident.sim.ScenarioCatalog;
@@ -14,6 +15,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
@@ -28,20 +30,39 @@ public class IncidentAgent {
     private final HeuristicAgent heuristic;
     private final AgentEventBus bus;
     private final ObservabilityService observability;
+    private final RedisCache cache;
     private final ObjectMapper mapper = new ObjectMapper();
     private final Map<String, Conclusion> results = new ConcurrentHashMap<>();
 
     public IncidentAgent(IncidentService incidentService, LlmClient llm, AgentTools tools,
-                         HeuristicAgent heuristic, AgentEventBus bus, ObservabilityService observability) {
+                         HeuristicAgent heuristic, AgentEventBus bus, ObservabilityService observability,
+                         RedisCache cache) {
         this.incidentService = incidentService;
         this.llm = llm;
         this.tools = tools;
         this.heuristic = heuristic;
         this.bus = bus;
         this.observability = observability;
+        this.cache = cache;
     }
 
     public Conclusion investigate(String incidentId) {
+        return investigate(incidentId, false);
+    }
+
+    public Conclusion investigate(String incidentId, boolean refresh) {
+        String cacheKey = "incident:conclusion:" + incidentId;
+        if (!refresh) {
+            Conclusion cached = cache.get(cacheKey, Conclusion.class);
+            if (cached != null) {
+                log.info("[agent] 命中 Redis 结论缓存 incident={}", incidentId);
+                results.put(incidentId, cached);
+                bus.publish(incidentId, "conclusion",
+                        "{\"rootCause\":\"" + esc(cached.rootCause()) + "\",\"confidence\":" + cached.confidence()
+                                + ",\"degraded\":" + cached.degraded() + ",\"cached\":true}");
+                return cached;
+            }
+        }
         Incident inc = incidentService.get(incidentId);
         ScenarioData data = incidentService.data(incidentId);
         if (inc == null || data == null) throw new IllegalArgumentException("事故不存在或已过期: " + incidentId);
@@ -56,6 +77,7 @@ public class IncidentAgent {
             c = investigateWithLlm(incidentId, inc, data, start);
         }
         results.put(incidentId, c);
+        cache.put(cacheKey, c, Duration.ofMinutes(30));
         observability.record(incidentId, String.valueOf(inc.scenarioId()), c);
         bus.publish(incidentId, "conclusion",
                 "{\"rootCause\":\"" + esc(c.rootCause()) + "\",\"confidence\":" + c.confidence()

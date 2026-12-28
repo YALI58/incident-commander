@@ -1,6 +1,7 @@
 package com.incident.agent;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.incident.cache.RedisCache;
 import com.incident.sim.*;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,11 @@ public class AgentTools {
             "inventory", "stock lock timeout → 库存锁超时：查热点 SKU 锁竞争与死锁",
             "db", "connection pool exhausted → 连接池耗尽：查连接泄漏 / 慢查询 / 池大小");
     private final ObjectMapper mapper = new ObjectMapper();
+    private final RedisCache cache;
+
+    public AgentTools(RedisCache cache) {
+        this.cache = cache;
+    }
 
     public ToolResult getMetrics(ScenarioData data, String service) {
         Map<String, Object> out = new LinkedHashMap<>();
@@ -84,7 +90,11 @@ public class AgentTools {
     }
 
     public ToolResult getRunbook(String service) {
-        String text = RUNBOOKS.getOrDefault(service, "未知服务排查手册：先看指标峰值，再查日志与最近变更");
+        String cacheKey = "runbook:" + service;
+        String cached = cache.getString(cacheKey);
+        String text = cached != null ? cached
+                : RUNBOOKS.getOrDefault(service, "未知服务排查手册：先看指标峰值，再查日志与最近变更");
+        if (cached == null) cache.put(cacheKey, text, java.time.Duration.ofHours(1));
         String ref = "runbook:" + service;
         Map<String, Object> out = Map.of("service", service, "runbook", text, "ref", ref);
         return new ToolResult(toJson(out), List.of(new Evidence(ref, "runbook", text)));

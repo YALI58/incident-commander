@@ -62,6 +62,13 @@ cd backend && mvn test
 cd tests/e2e && npm i && npm run test:e2e        # 前端识图验收 11/11（DOM+几何+画布像素）
 ```
 
+## Redis 缓存层
+
+- `RedisCache` 旁路缓存：Redis 不可用时自动降级 no-op，不阻断主链路
+- 结论缓存 `incident:conclusion:{id}` TTL 30min（同一事故复 investigation 命中缓存，二次 31ms vs 340ms）；`?refresh=true` 可强制重算
+- runbook 缓存 `runbook:{service}` TTL 1h
+- `GET /api/cache/stats` → `{available,hits,misses,puts,errors}`
+
 ## 安全与治理（PRODUCTION 12 关）
 
 - **LLM 治理**：输入只在服务端进 prompt；反注入（异常数据声明为数据）；输出 schema 校验；超时 30s + 重试×2 + 启发式降级
