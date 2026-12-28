@@ -62,6 +62,14 @@ cd backend && mvn test
 cd tests/e2e && npm i && npm run test:e2e        # 前端识图验收 11/11（DOM+几何+画布像素）
 ```
 
+## MCP Server（Model Context Protocol）
+
+- Streamable HTTP 端点 `POST /mcp`（MCP Java SDK 0.17 `HttpServletStreamableServerTransportProvider`）
+- 4 个只读工具（`readOnlyHint=true` + JSON Schema 自描述）：
+  `get_metrics` / `get_logs` / `get_changes` / `get_slow_traces`（后者经 OpenFeign 调 trace-observatory）
+- 缺省 `incidentId` 取最近一次模拟事故；外部 MCP 客户端（Claude Desktop / Cursor / 其他 Agent）可直接接入同一事故数据
+- 实测握手：`initialize` → `tools/list`（4 工具 + schema）→ `tools/call get_metrics` 返回真实指标（baseline 45.55 / peak 670.6 / anomalous true）
+
 ## Spring Cloud OpenFeign 跨服务联动
 
 - `TraceClient`：`@FeignClient(name = "trace-observatory", url = ${incident.trace.url:http://127.0.0.1:9400})`，connect 800ms / read 2500ms

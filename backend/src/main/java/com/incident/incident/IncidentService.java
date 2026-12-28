@@ -22,6 +22,7 @@ public class IncidentService {
     private final AnomalyDetector detector;
     private final IncidentStore store;
     private final Map<String, Incident> cache = new ConcurrentHashMap<>();
+    private volatile String latestId;
 
     public IncidentService(ScenarioSimulator simulator, AnomalyDetector detector, IncidentStore store) {
         this.simulator = simulator;
@@ -44,6 +45,7 @@ public class IncidentService {
                 new ArrayList<>(affected), start, anomalies.size(), Instant.now().toString(),
                 anomalies, data);
         cache.put(incident.id(), incident);
+        latestId = incident.id();
         try {
             store.save(incident, def.rootService());
         } catch (Exception ignored) {
@@ -67,6 +69,10 @@ public class IncidentService {
 
     public List<Map<String, Object>> list() {
         return store.list();
+    }
+
+    public String latestId() {
+        return latestId;
     }
 
     public ScenarioData data(String id) {
