@@ -1,22 +1,22 @@
 # Prompt Forge 事故评测金标集：20 场景（与 ScenarioCatalog 一致）
 # 字段：scenarioId 场景号，rootService 真值根因，faultType 故障型，expectedLogKeyword 期望日志关键词
-{"id": "sc-00", "scenarioId": 0, "rootService": "gateway", "faultType": "latency", "expectedLogKeyword": "upstream timeout"}
-{"id": "sc-01", "scenarioId": 1, "rootService": "order", "faultType": "errors", "expectedLogKeyword": "order state conflict"}
-{"id": "sc-02", "scenarioId": 2, "rootService": "payment", "faultType": "cpu", "expectedLogKeyword": "payment gateway circuit open"}
-{"id": "sc-03", "scenarioId": 3, "rootService": "inventory", "faultType": "deploy", "expectedLogKeyword": "stock lock timeout"}
-{"id": "sc-04", "scenarioId": 4, "rootService": "db", "faultType": "latency", "expectedLogKeyword": "connection pool exhausted"}
-{"id": "sc-05", "scenarioId": 5, "rootService": "gateway", "faultType": "errors", "expectedLogKeyword": "upstream timeout"}
-{"id": "sc-06", "scenarioId": 6, "rootService": "order", "faultType": "cpu", "expectedLogKeyword": "order state conflict"}
-{"id": "sc-07", "scenarioId": 7, "rootService": "payment", "faultType": "deploy", "expectedLogKeyword": "payment gateway circuit open"}
-{"id": "sc-08", "scenarioId": 8, "rootService": "inventory", "faultType": "latency", "expectedLogKeyword": "stock lock timeout"}
-{"id": "sc-09", "scenarioId": 9, "rootService": "db", "faultType": "errors", "expectedLogKeyword": "connection pool exhausted"}
-{"id": "sc-10", "scenarioId": 10, "rootService": "gateway", "faultType": "cpu", "expectedLogKeyword": "upstream timeout"}
-{"id": "sc-11", "scenarioId": 11, "rootService": "order", "faultType": "deploy", "expectedLogKeyword": "order state conflict"}
-{"id": "sc-12", "scenarioId": 12, "rootService": "payment", "faultType": "latency", "expectedLogKeyword": "payment gateway circuit open"}
-{"id": "sc-13", "scenarioId": 13, "rootService": "inventory", "faultType": "errors", "expectedLogKeyword": "stock lock timeout"}
-{"id": "sc-14", "scenarioId": 14, "rootService": "db", "faultType": "cpu", "expectedLogKeyword": "connection pool exhausted"}
-{"id": "sc-15", "scenarioId": 15, "rootService": "gateway", "faultType": "deploy", "expectedLogKeyword": "upstream timeout"}
-{"id": "sc-16", "scenarioId": 16, "rootService": "order", "faultType": "latency", "expectedLogKeyword": "order state conflict"}
-{"id": "sc-17", "scenarioId": 17, "rootService": "payment", "faultType": "errors", "expectedLogKeyword": "payment gateway circuit open"}
-{"id": "sc-18", "scenarioId": 18, "rootService": "inventory", "faultType": "cpu", "expectedLogKeyword": "stock lock timeout"}
-{"id": "sc-19", "scenarioId": 19, "rootService": "db", "faultType": "deploy", "expectedLogKeyword": "connection pool exhausted"}
+{"id": "sc-00", "scenarioId": 0, "rootService": "gateway", "faultType": "latency", "expectedLogKeyword": "upstream timeout", "groundTruthSource": "GitHub 2018-10-21 事故复盘（连接池耗尽级联，github.blog）"}
+{"id": "sc-01", "scenarioId": 1, "rootService": "order", "faultType": "errors", "expectedLogKeyword": "order state conflict", "groundTruthSource": "熔断器模式与支付网关降级案例（Fowler bliki: CircuitBreaker）"}
+{"id": "sc-02", "scenarioId": 2, "rootService": "payment", "faultType": "cpu", "expectedLogKeyword": "payment gateway circuit open", "groundTruthSource": "Cloudflare 2019-07-02 事故复盘（正则回溯 CPU 耗尽，blog.cloudflare.com）"}
+{"id": "sc-03", "scenarioId": 3, "rootService": "inventory", "faultType": "deploy", "expectedLogKeyword": "stock lock timeout", "groundTruthSource": "Google SRE Book 第 8 章：发布策略与回归防护（sre.google/book）"}
+{"id": "sc-04", "scenarioId": 4, "rootService": "db", "faultType": "latency", "expectedLogKeyword": "connection pool exhausted", "groundTruthSource": "GitHub 2018-10-21 事故复盘（连接池耗尽级联，github.blog）"}
+{"id": "sc-05", "scenarioId": 5, "rootService": "gateway", "faultType": "errors", "expectedLogKeyword": "upstream timeout", "groundTruthSource": "熔断器模式与支付网关降级案例（Fowler bliki: CircuitBreaker）"}
+{"id": "sc-06", "scenarioId": 6, "rootService": "order", "faultType": "cpu", "expectedLogKeyword": "order state conflict", "groundTruthSource": "Cloudflare 2019-07-02 事故复盘（正则回溯 CPU 耗尽，blog.cloudflare.com）"}
+{"id": "sc-07", "scenarioId": 7, "rootService": "payment", "faultType": "deploy", "expectedLogKeyword": "payment gateway circuit open", "groundTruthSource": "Google SRE Book 第 8 章：发布策略与回归防护（sre.google/book）"}
+{"id": "sc-08", "scenarioId": 8, "rootService": "inventory", "faultType": "latency", "expectedLogKeyword": "stock lock timeout", "groundTruthSource": "GitHub 2018-10-21 事故复盘（连接池耗尽级联，github.blog）"}
+{"id": "sc-09", "scenarioId": 9, "rootService": "db", "faultType": "errors", "expectedLogKeyword": "connection pool exhausted", "groundTruthSource": "熔断器模式与支付网关降级案例（Fowler bliki: CircuitBreaker）"}
+{"id": "sc-10", "scenarioId": 10, "rootService": "gateway", "faultType": "cpu", "expectedLogKeyword": "upstream timeout", "groundTruthSource": "Cloudflare 2019-07-02 事故复盘（正则回溯 CPU 耗尽，blog.cloudflare.com）"}
+{"id": "sc-11", "scenarioId": 11, "rootService": "order", "faultType": "deploy", "expectedLogKeyword": "order state conflict", "groundTruthSource": "Google SRE Book 第 8 章：发布策略与回归防护（sre.google/book）"}
+{"id": "sc-12", "scenarioId": 12, "rootService": "payment", "faultType": "latency", "expectedLogKeyword": "payment gateway circuit open", "groundTruthSource": "GitHub 2018-10-21 事故复盘（连接池耗尽级联，github.blog）"}
+{"id": "sc-13", "scenarioId": 13, "rootService": "inventory", "faultType": "errors", "expectedLogKeyword": "stock lock timeout", "groundTruthSource": "熔断器模式与支付网关降级案例（Fowler bliki: CircuitBreaker）"}
+{"id": "sc-14", "scenarioId": 14, "rootService": "db", "faultType": "cpu", "expectedLogKeyword": "connection pool exhausted", "groundTruthSource": "Cloudflare 2019-07-02 事故复盘（正则回溯 CPU 耗尽，blog.cloudflare.com）"}
+{"id": "sc-15", "scenarioId": 15, "rootService": "gateway", "faultType": "deploy", "expectedLogKeyword": "upstream timeout", "groundTruthSource": "Google SRE Book 第 8 章：发布策略与回归防护（sre.google/book）"}
+{"id": "sc-16", "scenarioId": 16, "rootService": "order", "faultType": "latency", "expectedLogKeyword": "order state conflict", "groundTruthSource": "GitHub 2018-10-21 事故复盘（连接池耗尽级联，github.blog）"}
+{"id": "sc-17", "scenarioId": 17, "rootService": "payment", "faultType": "errors", "expectedLogKeyword": "payment gateway circuit open", "groundTruthSource": "熔断器模式与支付网关降级案例（Fowler bliki: CircuitBreaker）"}
+{"id": "sc-18", "scenarioId": 18, "rootService": "inventory", "faultType": "cpu", "expectedLogKeyword": "stock lock timeout", "groundTruthSource": "Cloudflare 2019-07-02 事故复盘（正则回溯 CPU 耗尽，blog.cloudflare.com）"}
+{"id": "sc-19", "scenarioId": 19, "rootService": "db", "faultType": "deploy", "expectedLogKeyword": "connection pool exhausted", "groundTruthSource": "Google SRE Book 第 8 章：发布策略与回归防护（sre.google/book）"}

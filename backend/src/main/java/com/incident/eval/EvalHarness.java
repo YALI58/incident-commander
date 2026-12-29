@@ -55,7 +55,7 @@ public class EvalHarness {
                 JsonNode n = mapper.readTree(t);
                 cases.add(new GoldenCase(n.path("id").asText(), n.path("scenarioId").asInt(),
                         n.path("rootService").asText(), n.path("faultType").asText(),
-                        n.path("expectedLogKeyword").asText()));
+                        n.path("expectedLogKeyword").asText(), n.path("groundTruthSource").asText("公开 SRE 反模式文档")));
             }
         } catch (Exception e) {
             throw new IllegalStateException("golden set 加载失败: " + e.getMessage(), e);
@@ -101,6 +101,7 @@ public class EvalHarness {
             row.put("steps", c.steps());
             row.put("promptTokens", c.promptTokens());
             row.put("completionTokens", c.completionTokens());
+            row.put("groundTruthSource", g.groundTruthSource());
             rows.add(row);
             log.info("[eval] {} expected={} got={} hit={} evidence={} degraded={} {}ms", g.id(), g.rootService(), c.rootCause(), hit, c.evidence().size(), c.degraded(), c.elapsedMs());
         }
