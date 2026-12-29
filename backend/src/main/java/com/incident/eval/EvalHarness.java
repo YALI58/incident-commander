@@ -64,6 +64,11 @@ public class EvalHarness {
     }
 
     public Map<String, Object> run(int limit) {
+        return run(limit, false);
+    }
+
+    /** forceHeuristic=true 时绕过 LLM/缓存直走启发式：确定性、零成本，供哨兵日跑回归 */
+    public Map<String, Object> run(int limit, boolean forceHeuristic) {
         List<GoldenCase> cases = loadGolden();
         if (limit > 0 && limit < cases.size()) cases = cases.subList(0, limit);
 
@@ -73,7 +78,9 @@ public class EvalHarness {
         int llmCalls = 0;
         for (GoldenCase g : cases) {
             Incident inc = incidentService.simulate(g.scenarioId());
-            Conclusion c = agent.investigate(inc.id());
+            Conclusion c = forceHeuristic
+                    ? agent.investigateHeuristicOnly(inc.id())
+                    : agent.investigate(inc.id());
             boolean hit = g.rootService().equals(c.rootCause());
             boolean hasMetric = c.evidence().stream().anyMatch(e -> e.ref().startsWith("metric:" + g.rootService()));
             boolean hasLog = c.evidence().stream().anyMatch(e -> e.ref().startsWith("log:" + g.rootService()));

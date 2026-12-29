@@ -85,6 +85,15 @@ public class IncidentAgent {
         return c;
     }
 
+    /** 哨兵专用：直走启发式拿根因，不写缓存/不覆盖正式结论/不推 SSE */
+    public Conclusion investigateHeuristicOnly(String incidentId) {
+        Incident inc = incidentService.get(incidentId);
+        ScenarioData data = incidentService.data(incidentId);
+        if (inc == null || data == null) throw new IllegalArgumentException("事故不存在或已过期: " + incidentId);
+        long start = System.currentTimeMillis();
+        return heuristic.conclude(data, inc.anomalies(), "sentinel-heuristic", start, 0, 0, 0);
+    }
+
     public Conclusion result(String incidentId) {
         return results.get(incidentId);
     }
