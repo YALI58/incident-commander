@@ -1,6 +1,6 @@
 # SET UP — 从零到运行的完整步骤
 
-> 目标：clone 后 5 分钟内看到 3D 大屏 + AI 调查结论。
+> 目标：clone 后 5 分钟内看到服务网格大屏 + AI 调查结论。
 
 ## 前置条件
 
@@ -77,7 +77,7 @@ npm run preview
 
 **你会看到：**
 - 顶栏：场景下拉 + 「模拟事故并调查」按钮 + LIVE/DONE/STALE 徽章
-- 左侧：3D 服务拓扑（5 节点 + 6 边 + 粒子流 + Bloom 发光）
+- 左侧：2D 服务网格（5 节点 + 6 边，红=异常 / 蓝=选中 / ROOT=根因）
 - 右侧：调查时间轴 + Agent 步骤流 + 证据链
 - 底部：图例（8 项视觉元素对照含义）
 
@@ -85,7 +85,7 @@ npm run preview
 1. 选择一个场景（默认 sc-00）
 2. 点「模拟事故并调查」
 3. 等待 ~20s，看到 Agent 步骤流 + 证据链 + 结论卡
-4. 点一条证据 → 3D 节点高亮 + 时间轴定位
+4. 点一条证据 → 节点高亮 + 时间轴定位
 
 ## 步骤 7：跑测试
 
@@ -94,7 +94,7 @@ npm run preview
 cd backend && mvn test
 # 期望: Tests run: N, Failures: 0
 
-# 前端识图验收（DOM/几何/画布像素断言）
+# 前端识图验收（DOM 断言）
 cd ../tests/e2e && npm i && npm run test:e2e
 # 期望: 10+ passed, 0 failed
 ```
@@ -107,4 +107,3 @@ cd ../tests/e2e && npm i && npm run test:e2e
 | Redis 连接失败 | Redis 未启动或密码不对 | `redis-cli ping` 验证；`config set requirepass ""` 清除密码 |
 | LLM 调用超时 | NIM 限流（免费额度 40 RPM） | Agent 自动降级启发式，功能不损失 |
 | 前端 /api 请求 404 | 后端未启动或端口不对 | 确认 :9300 health OK |
-| 前端 3D 空白 | WebGL 不可用 | 用 `--use-gl=swiftshader` 启动 Chromium |

@@ -67,7 +67,7 @@ public class EvalHarness {
         return run(limit, false);
     }
 
-    /** forceHeuristic=true 时绕过 LLM/缓存直走启发式：确定性、零成本，供哨兵日跑回归 */
+    /** forceHeuristic=true 时绕过 LLM/缓存直走启发式：确定性、零成本，供日跑回归 */
     public Map<String, Object> run(int limit, boolean forceHeuristic) {
         List<GoldenCase> cases = loadGolden();
         if (limit > 0 && limit < cases.size()) cases = cases.subList(0, limit);

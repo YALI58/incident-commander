@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, serviceFromRef, type AgentEvent, type Conclusion, type Incident, type Scenario, type TimelineData } from './api'
 import AlarmBar from './components/AlarmBar'
-import TopologyScene from './scene/TopologyScene'
+import ServiceGrid from './scene/ServiceGrid'
 import Timeline from './panel/Timeline'
 import InvestigationPanel from './panel/InvestigationPanel'
 
@@ -80,10 +80,10 @@ export default function App() {
       {error && <div className="px-4 py-1 text-xs font-mono text-alarm border-b border-line">{error}</div>}
       <div className="flex-1 min-h-0 flex flex-col md:flex-row">
         <main className="relative flex-1 min-w-0 min-h-[46vh] md:min-h-0">
-          <TopologyScene affected={affected} selected={selectedService} rootCause={conclusion?.rootCause ?? null} />
+          <ServiceGrid affected={affected} selected={selectedService} rootCause={conclusion?.rootCause ?? null} />
           <div className="absolute left-3 bottom-3 font-mono text-[10px] text-muted leading-relaxed pointer-events-none select-none">
-            <div>节点 = 服务 · 红脉冲 = 异常服务 · 蓝光点 = 请求流</div>
-            <div>点右侧证据 → 3D 节点高亮 + 时间轴定位</div>
+            <div>节点 = 服务 · 红框 = 异常 · ROOT = 根因</div>
+            <div>点右侧证据 → 节点高亮 + 时间轴定位</div>
           </div>
         </main>
         <aside className="w-full md:w-[360px] shrink-0 border-t md:border-t-0 md:border-l border-line bg-panel p-4 overflow-y-auto">

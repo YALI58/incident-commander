@@ -4,7 +4,7 @@
 
 一条事故进去，AI 指挥官自动调用工具（查指标 → 读日志 → 查变更 → 翻 runbook），
 产出**带证据链的根因结论**；每条假设都必须挂可点击的证据（指标点 / 日志行 / 变更记录），
-点证据 → 3D 服务拓扑高亮对应节点 + 时间轴定位。
+点证据 → 2D 服务网格高亮对应节点 + 时间轴定位。
 
 ## 架构
 
@@ -18,7 +18,7 @@
              → 结论校验(rootCause∈服务 + evidence.ref 来自工具返回) → 置信度 = 0.35+0.12×证据数
              → LLM 超时/失败/无 key → HeuristicAgent 降级（20/20 仍判对）
         │
-        └─ SSE 事件流 → 前端 3D 大屏（React + Tailwind + Three r3f + Bloom）
+        └─ SSE 事件流 → 前端 2D 服务网格（React + Tailwind + SSE）
 ```
 
 ## 实测数据（NIM qwen4，docs/eval-baseline-llm.json）
@@ -59,7 +59,7 @@ curl localhost:9300/api/observability                                         # 
 ```bash
 cd backend && mvn test
 # 3 个测试类 20+ 断言：20/20 异常检出零假阳性 · seed 确定性 · 无 key 降级 20/20 · 评测 100%
-cd tests/e2e && npm i && npm run test:e2e        # 前端识图验收 11/11（DOM+几何+画布像素）
+cd tests/e2e && npm i && npm run test:e2e        # 前端识图验收 11/11（DOM 断言）
 ```
 
 ## MCP Server（Model Context Protocol）
@@ -99,5 +99,5 @@ cd tests/e2e && npm i && npm run test:e2e        # 前端识图验收 11/11（DO
 ## 前端设计
 
 Brutalism 暗色运维风 · bg `#0B0B10` / card `#1E1E23` / accent `#3B82F6` / alarm `#FF3333` ·
-JetBrains Mono 数字 + Noto Sans SC 标签 · 左 3D 舞台 + 右 360px 证据时间轴 + 顶 56px 告警条 ·
-**Signature：证据链即时间轴**——点证据 → 3D 节点高亮（旋转光环）+ 时间轴按服务过滤（≥3 落点）
+JetBrains Mono 数字 + Noto Sans SC 标签 · 左 2D 服务网格 + 右 360px 证据时间轴 + 顶 56px 告警条 ·
+**Signature：证据链即时间轴**——点证据 → 节点高亮（红=异常 / 蓝=选中 / ROOT=根因）+ 时间轴按服务过滤（≥3 落点）

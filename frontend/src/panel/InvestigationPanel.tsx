@@ -59,7 +59,7 @@ export default function InvestigationPanel({ events, conclusion, selectedRef, on
           <p className="text-xs leading-relaxed text-fg/90 mb-3">{conclusion.summary}</p>
 
           <div className="font-mono text-[11px] text-muted mb-1.5" data-testid="evidence-count">
-            证据 {conclusion.evidence.length} 条 · 点击高亮 3D 节点
+            证据 {conclusion.evidence.length} 条 · 点击高亮节点
           </div>
           <ul className="space-y-1" data-testid="evidence-list">
             {conclusion.evidence.map((ev, i) => (

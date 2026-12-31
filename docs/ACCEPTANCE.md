@@ -6,7 +6,7 @@
 | 关 | 关卡 | 状态 | 证据 / 落点 |
 |---|---|---|---|
 | 1 | 立项与业务价值 | ✅ | 一页纸：值班 on-call 根因定位慢；kill criteria：20 场景命中 <60% 停 |
-| 1.5 | 意图层 | ✅ | 菜单已选（A 选题 / React+Tailwind+Three / 1 旗舰）；BLUEPRINT §8 决策点 |
+| 1.5 | 意图层 | ✅ | 菜单已选（A 选题 / React+Tailwind / 1 旗舰）；BLUEPRINT §8 决策点 |
 | 2 | 数据就绪 | ✅ | 确定性场景模拟器（seed 可重放，20 场景）；无 PII；H2 落库可删 |
 | 3 | 权限与身份 | ✅ | NIM key 只存服务端；incident ID=UUID 不可枚举；`.env` 类型文件不入库（gitignore） |
 | 4 | 集成与接口 | ✅ | LlmClient 超时 30s + 重试×2 + HeuristicAgent fallback；Spring Cloud OpenFeign 调 trace-observatory（800/2500ms 超时，不可达 available=false 降级） |；MCP Server /mcp 暴露 4 个只读工具（readOnlyHint）

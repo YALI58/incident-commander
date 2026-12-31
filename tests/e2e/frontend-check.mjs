@@ -1,9 +1,9 @@
 /**
- * A-B4 前端识图验收：DOM 断言 + 画布像素非空（不看截图）
+ * A-B4 前端识图验收：DOM 断言（不看截图）
  * 1. 页面可达、20 场景可选、标题/告警条/侧栏存在
  * 2. 点「模拟事故并调查」→ LIVE→DONE，agent steps ≥1，结论卡出现
  * 3. 证据 ≥2 条、evidence-count 文案正确；点证据 → data-selected-service 变化（signature）
- * 4. 3D 画布真的画了东西（WebGL toDataURL 长度）
+ * 4. 2D 服务网格渲染（5 节点 + 根因标记 data-root=1）
  * 5. 1280/390 双视口无横向溢出
  */
 import puppeteer from "puppeteer-core";
@@ -42,10 +42,10 @@ try {
   ok("页面加载 + 20 场景可选");
 
   const struct = await page.evaluate(() => ({
-    canvas: !!document.querySelector("canvas"),
+    nodes: document.querySelectorAll('[data-testid="service-grid"] [data-service]').length,
     badge: document.getElementById("live-badge") ? "live-badge" : (document.querySelector('[data-testid="live-badge"]') ? "testid" : "none"),
   }));
-  struct.canvas ? ok("3D canvas 存在") : bad("3D canvas 存在");
+  struct.nodes === 5 ? ok("2D 服务网格（5 节点）") : bad("2D 服务网格", String(struct.nodes));
 
   // 点模拟
   const btn = await page.evaluateHandle(() => [...document.querySelectorAll("button")].find((b) => b.textContent.includes("模拟事故")));
@@ -62,23 +62,24 @@ try {
   const info = await page.evaluate(() => {
     const items = [...document.querySelectorAll('[data-testid="evidence-item"]')];
     const badge = document.querySelector('[data-testid="live-badge"]')?.textContent || "";
-    const canvas = document.querySelector("canvas");
-    let dataLen = 0;
-    try { dataLen = canvas.toDataURL("image/png").length; } catch { dataLen = -1; }
-    return { evidence: items.length, firstRef: items[0]?.dataset.ref || "", badgeBadge: badge, canvasW: canvas.width, canvasH: canvas.height, dataLen };
+    return {
+      evidence: items.length,
+      firstRef: items[0]?.dataset.ref || "",
+      badgeBadge: badge,
+      root: document.querySelectorAll('[data-testid="service-grid"] [data-root="1"]').length,
+    };
   });
   info.evidence >= 2 ? ok(`证据 ≥2 条（${info.evidence}）`) : bad("证据 ≥2 条", String(info.evidence));
   /证据 \d+ 条/.test(await page.$eval('[data-testid="evidence-count"]', (e) => e.textContent)) ? ok("evidence-count 文案") : bad("evidence-count 文案");
   /● LIVE|❚❚ DONE/.test(info.badgeBadge) ? ok(`徽章状态：${info.badgeBadge.trim()}`) : bad("徽章状态", info.badgeBadge);
-  info.dataLen > 5000 ? ok(`WebGL 画布有绘制（dataURL ${info.dataLen} bytes, ${info.canvasW}x${info.canvasH}）`) : bad("WebGL 画布绘制", String(info.dataLen));
+  info.root >= 1 ? ok(`根因节点标记 data-root=1 ×${info.root}`) : bad("根因节点标记", String(info.root));
 
   // 点第一条证据 → data-selected-service 变成对应服务（signature）
   const firstSvc = info.firstRef.split(":")[1]?.split("@")[0] || "";
   await page.click('[data-testid="evidence-item"]');
   await new Promise((r) => setTimeout(r, 200));
-  const selected = await page.evaluate(() => document.documentElement.outerHTML.includes('data-selected-service="' + window.__sel + '"'));
   const attr = await page.evaluate(() => document.querySelector('[data-selected-service]')?.getAttribute("data-selected-service"));
-  attr === firstSvc ? ok(`证据点击 → 3D 选中服务 ${attr}`) : bad("证据点击 → 选中服务", `${attr} vs ${firstSvc}`);
+  attr === firstSvc ? ok(`证据点击 → 节点高亮 ${attr}`) : bad("证据点击 → 选中服务", `${attr} vs ${firstSvc}`);
 
   await overflow(page, 1280, 900, "1280px");
   await overflow(page, 390, 844, "390px");
